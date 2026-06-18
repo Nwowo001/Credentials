@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — SecureAuth{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Admin Dashboard</h1>
+      <p class="page-subtitle">Manage users, roles, and account security</p>
+    </div>
+    <div class="page-header-meta">
+      <span class="signed-in-as">Signed in as <strong>{{ current_user.username }}</strong></span>
+    </div>
+  </div>
+
+  <!-- STATS CARDS -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon blue">👥</div>
+      <div class="stat-info">
+        <div class="stat-value">{{ stats.total }}</div>
+        <div class="stat-label">Total Users</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green">✅</div>
+      <div class="stat-info">
+        <div class="stat-value">{{ stats.active }}</div>
+        <div class="stat-label">Active Accounts</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon red">🔒</div>
+      <div class="stat-info">
+        <div class="stat-value">{{ stats.locked }}</div>
+        <div class="stat-label">Locked Accounts</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon purple">👑</div>
+      <div class="stat-info">
+        <div class="stat-value">{{ stats.admins }}</div>
+        <div class="stat-label">Administrators</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- USER TABLE -->
+  <div class="table-card">
+    <div class="table-card-header">
+      <h2>User Registry</h2>
+      <div class="table-search-wrap">
+        <input type="text" id="userSearch" placeholder="🔍  Search users..." class="table-search"/>
+      </div>
+    </div>
+
+    {% if users %}
+    <div class="table-responsive">
+      <table class="data-table" id="userTable">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Failed Attempts</th>
+            <th>Registered</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for user in users %}
+          <tr class="{% if user.is_locked %}row-locked{% endif %}" data-search="{{ user.username }} {{ user.email }}">
+            <td>
+              <div class="user-cell">
+                <span class="table-avatar">{{ user.username[0].upper() }}</span>
+                <span class="table-username">{{ user.username }}</span>
+                {% if user._id == current_user.user_id %}
+                  <span class="you-badge">You</span>
+                {% endif %}
+              </div>
+            </td>
+            <td class="text-muted">{{ user.email }}</td>
+            <td>
+              <span class="role-badge role-{{ user.role }}">{{ user.role }}</span>
+            </td>
+            <td>
+              {% if user.is_locked %}
+                <span class="status-badge locked">🔒 Locked</span>
+              {% else %}
+                <span class="status-badge active">✅ Active</span>
+              {% endif %}
+            </td>
+            <td>
+              <span class="attempts {{ 'attempts-high' if user.failed_attempts >= 3 else '' }}">
+                {{ user.failed_attempts }}/5
+              </span>
+            </td>
+            <td class="text-muted text-sm">
+              {{ user.created_at.strftime('%d %b %Y') if user.created_at else '—' }}
+            </td>
+            <td>
+              {% if user._id != current_user.user_id %}
+              <div class="action-btns">
+                <!-- Toggle Lock -->
+                <form method="POST" action="{{ url_for('admin.toggle_lock', user_id=user._id) }}" style="display:inline">
+                  <button type="submit" class="btn-action {{ 'btn-unlock' if user.is_locked else 'btn-lock' }}"
+                          title="{{ 'Unlock Account' if user.is_locked else 'Lock Account' }}">
+                    {{ '🔓 Unlock' if user.is_locked else '🔒 Lock' }}
+                  </button>
+                </form>
+                <!-- Toggle Role -->
+                <form method="POST" action="{{ url_for('admin.change_role', user_id=user._id) }}" style="display:inline">
+                  <button type="submit" class="btn-action btn-role"
+                          title="Make {{ 'User' if user.role == 'admin' else 'Admin' }}">
+                    {{ '👤 Make User' if user.role == 'admin' else '👑 Make Admin' }}
+                  </button>
+                </form>
+                <!-- Delete -->
+                <form method="POST" action="{{ url_for('admin.delete_user', user_id=user._id) }}" style="display:inline"
+                      onsubmit="return confirm('Delete {{ user.username }}? This cannot be undone.')">
+                  <button type="submit" class="btn-action btn-delete" title="Delete User">🗑 Delete</button>
+                </form>
+              </div>
+              {% else %}
+              <span class="text-muted text-sm">—</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="empty-state">
+        <span class="empty-icon">👥</span>
+        <p>No users registered yet.</p>
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // Live search
+  const searchInput = document.getElementById("userSearch");
+  searchInput.addEventListener("input", () => {
+    const q = searchInput.value.toLowerCase();
+    document.querySelectorAll("#userTable tbody tr").forEach(row => {
+      const text = row.dataset.search.toLowerCase();
+      row.style.display = text.includes(q) ? "" : "none";
+    });
+  });
+</script>
+{% endblock %}

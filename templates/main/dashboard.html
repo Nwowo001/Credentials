@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SecureAuth{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">My Dashboard</h1>
+      <p class="page-subtitle">You are securely authenticated</p>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon blue">👤</div>
+      <div class="stat-info">
+        <div class="stat-value">{{ current_user.username }}</div>
+        <div class="stat-label">Username</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green">🛡️</div>
+      <div class="stat-info">
+        <div class="stat-value">Active</div>
+        <div class="stat-label">Account Status</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon purple">🏷️</div>
+      <div class="stat-info">
+        <div class="stat-value">{{ current_user.role | capitalize }}</div>
+        <div class="stat-label">Role</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon orange">🔐</div>
+      <div class="stat-info">
+        <div class="stat-value">MFA On</div>
+        <div class="stat-label">Security Level</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-card-header">
+      <h2>Security Summary</h2>
+    </div>
+    <div class="info-list">
+      <div class="info-row">
+        <span class="info-label">Authentication Method</span>
+        <span class="info-value">Password + Email OTP (MFA)</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Password Storage</span>
+        <span class="info-value">bcrypt (cost factor 12)</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Session Type</span>
+        <span class="info-value">JWT (24h expiry)</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Brute-Force Protection</span>
+        <span class="info-value">Account locks after 5 failed attempts</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Access Level</span>
+        <span class="info-value">
+          <span class="role-badge role-{{ current_user.role }}">{{ current_user.role }}</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="logout-section">
+    <a href="{{ url_for('auth.logout') }}" class="btn btn-outline">Sign Out Securely</a>
+  </div>
+
+</div>
+{% endblock %}

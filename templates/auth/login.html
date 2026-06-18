@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Sign In — SecureAuth{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-split">
+
+    <!-- LEFT PANEL -->
+    <div class="auth-panel-left">
+      <div class="auth-panel-content">
+        <h2>Welcome Back</h2>
+        <p>Sign in securely. A one-time password will be sent to your registered email after credentials are verified.</p>
+        <ul class="auth-perks">
+          <li><span>🔐</span> Passwords verified with bcrypt</li>
+          <li><span>📧</span> MFA via Email OTP</li>
+          <li><span>🚫</span> Account locks after 5 failed attempts</li>
+          <li><span>🎟️</span> 24-hour JWT session token</li>
+        </ul>
+        <div class="auth-panel-note">
+          New here?
+          <a href="{{ url_for('auth.register') }}">Create an account →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="auth-panel-right">
+      <div class="auth-card">
+        <div class="auth-card-header">
+          <span class="auth-logo">🔐</span>
+          <h1 class="auth-title">Sign In</h1>
+          <p class="auth-subtitle">Step 1 of 2 — Enter your credentials</p>
+        </div>
+
+        <div class="steps-indicator">
+          <div class="step-dot active" title="Credentials"></div>
+          <div class="step-line"></div>
+          <div class="step-dot" title="OTP Verification"></div>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.login') }}" class="auth-form" id="loginForm">
+
+          <div class="form-group">
+            <label for="identifier">Username or Email</label>
+            <div class="input-wrapper">
+              <span class="input-icon">👤</span>
+              <input type="text" id="identifier" name="identifier"
+                     placeholder="Enter username or email"
+                     required autocomplete="username"/>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <div class="input-wrapper">
+              <span class="input-icon">🔑</span>
+              <input type="password" id="password" name="password"
+                     placeholder="Enter your password"
+                     required autocomplete="current-password"/>
+              <button type="button" class="toggle-password" data-target="password" aria-label="Toggle password">👁</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-auth" id="loginBtn">
+            <span class="btn-text">Continue to OTP →</span>
+            <span class="btn-spinner hidden" id="spinner">⏳</span>
+          </button>
+        </form>
+
+        <p class="auth-footer-link">
+          Don't have an account? <a href="{{ url_for('auth.register') }}">Register</a>
+        </p>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  document.querySelectorAll(".toggle-password").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const input = document.getElementById(btn.dataset.target);
+      input.type = input.type === "password" ? "text" : "password";
+    });
+  });
+  document.getElementById("loginForm").addEventListener("submit", () => {
+    document.getElementById("spinner").classList.remove("hidden");
+    document.getElementById("loginBtn").disabled = true;
+  });
+</script>
+{% endblock %}

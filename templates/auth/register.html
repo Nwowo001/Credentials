@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Register — SecureAuth{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-split">
+
+    <!-- LEFT PANEL -->
+    <div class="auth-panel-left">
+      <div class="auth-panel-content">
+        <h2>Join SecureAuth</h2>
+        <p>Create your account with industry-grade security built in from day one.</p>
+        <ul class="auth-perks">
+          <li><span>🔒</span> Password hashed with bcrypt (cost 12)</li>
+          <li><span>📧</span> Email OTP verification on every login</li>
+          <li><span>🎟️</span> JWT-secured sessions</li>
+          <li><span>🛡️</span> Brute-force account protection</li>
+        </ul>
+        <div class="auth-panel-note">
+          Already have an account?
+          <a href="{{ url_for('auth.login') }}">Sign in here →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL — FORM -->
+    <div class="auth-panel-right">
+      <div class="auth-card">
+        <div class="auth-card-header">
+          <span class="auth-logo">🔐</span>
+          <h1 class="auth-title">Create Account</h1>
+          <p class="auth-subtitle">Fill in your details to get started</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.register') }}" class="auth-form" id="registerForm" novalidate>
+
+          <div class="form-group">
+            <label for="username">Username</label>
+            <div class="input-wrapper">
+              <span class="input-icon">👤</span>
+              <input type="text" id="username" name="username" placeholder="Choose a username"
+                     required minlength="3" maxlength="30" autocomplete="username"/>
+            </div>
+            <span class="field-hint">3–30 characters, letters and numbers</span>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <div class="input-wrapper">
+              <span class="input-icon">📧</span>
+              <input type="email" id="email" name="email" placeholder="you@example.com"
+                     required autocomplete="email"/>
+            </div>
+            <span class="field-hint">OTP codes will be sent here</span>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <div class="input-wrapper">
+              <span class="input-icon">🔑</span>
+              <input type="password" id="password" name="password" placeholder="Min. 8 characters"
+                     required minlength="8" autocomplete="new-password"/>
+              <button type="button" class="toggle-password" data-target="password" aria-label="Toggle password">👁</button>
+            </div>
+            <div class="password-strength" id="strengthBar">
+              <div class="strength-fill" id="strengthFill"></div>
+            </div>
+            <span class="field-hint" id="strengthText">Enter a password</span>
+          </div>
+
+          <div class="form-group">
+            <label for="confirm_password">Confirm Password</label>
+            <div class="input-wrapper">
+              <span class="input-icon">🔑</span>
+              <input type="password" id="confirm_password" name="confirm_password"
+                     placeholder="Repeat your password" required autocomplete="new-password"/>
+              <button type="button" class="toggle-password" data-target="confirm_password" aria-label="Toggle confirm password">👁</button>
+            </div>
+            <span class="field-hint" id="matchHint"></span>
+          </div>
+
+          <button type="submit" class="btn-auth" id="submitBtn">
+            <span class="btn-text">Create Account</span>
+            <span class="btn-spinner hidden" id="spinner">⏳</span>
+          </button>
+        </form>
+
+        <p class="auth-footer-link">
+          Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a>
+        </p>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // Password strength meter
+  const pwdInput = document.getElementById("password");
+  const fill     = document.getElementById("strengthFill");
+  const text     = document.getElementById("strengthText");
+
+  pwdInput.addEventListener("input", () => {
+    const v = pwdInput.value;
+    let score = 0;
+    if (v.length >= 8)  score++;
+    if (/[A-Z]/.test(v)) score++;
+    if (/[0-9]/.test(v)) score++;
+    if (/[^A-Za-z0-9]/.test(v)) score++;
+    const levels = ["", "Weak", "Fair", "Good", "Strong"];
+    const colors = ["", "#e74c3c", "#f39c12", "#2ecc71", "#1a7f5a"];
+    fill.style.width  = (score * 25) + "%";
+    fill.style.background = colors[score];
+    text.textContent  = score > 0 ? `Strength: ${levels[score]}` : "Enter a password";
+  });
+
+  // Match hint
+  const confirm = document.getElementById("confirm_password");
+  const hint    = document.getElementById("matchHint");
+  confirm.addEventListener("input", () => {
+    if (confirm.value === "") { hint.textContent = ""; return; }
+    if (confirm.value === pwdInput.value) {
+      hint.textContent = "✅ Passwords match";
+      hint.style.color = "#2ecc71";
+    } else {
+      hint.textContent = "❌ Passwords do not match";
+      hint.style.color = "#e74c3c";
+    }
+  });
+
+  // Toggle password visibility
+  document.querySelectorAll(".toggle-password").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const input = document.getElementById(btn.dataset.target);
+      input.type = input.type === "password" ? "text" : "password";
+    });
+  });
+
+  // Loading spinner on submit
+  document.getElementById("registerForm").addEventListener("submit", () => {
+    document.getElementById("spinner").classList.remove("hidden");
+    document.getElementById("submitBtn").disabled = true;
+  });
+</script>
+{% endblock %}
