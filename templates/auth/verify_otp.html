@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Verify OTP — SecureAuth{% endblock %}
+
+{% block content %}
+<div class="auth-page otp-page">
+  <div class="auth-center">
+    <div class="auth-card otp-card">
+
+      <div class="auth-card-header">
+        <div class="otp-icon-wrap">
+          <span class="otp-icon-large">📧</span>
+          <span class="otp-pulse"></span>
+        </div>
+        <h1 class="auth-title">Check Your Email</h1>
+        <p class="auth-subtitle">
+          We sent a 6-digit verification code to your registered email address.
+          Enter it below to complete sign-in.
+        </p>
+      </div>
+
+      <div class="steps-indicator">
+        <div class="step-dot done" title="Credentials ✓"></div>
+        <div class="step-line filled"></div>
+        <div class="step-dot active" title="OTP Verification"></div>
+      </div>
+
+      <form method="POST" action="{{ url_for('auth.verify_otp') }}" class="auth-form" id="otpForm">
+
+        <div class="form-group">
+          <label for="otp">6-Digit OTP Code</label>
+          <div class="otp-inputs" id="otpInputs">
+            <input class="otp-box" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" id="otp0" autofocus/>
+            <input class="otp-box" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" id="otp1"/>
+            <input class="otp-box" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" id="otp2"/>
+            <input class="otp-box" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" id="otp3"/>
+            <input class="otp-box" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" id="otp4"/>
+            <input class="otp-box" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" id="otp5"/>
+          </div>
+          <input type="hidden" name="otp" id="otpHidden"/>
+        </div>
+
+        <div class="otp-timer">
+          <span id="timerText">Code expires in <strong id="countdown">10:00</strong></span>
+        </div>
+
+        <button type="submit" class="btn-auth" id="verifyBtn">
+          <span class="btn-text">Verify & Sign In</span>
+          <span class="btn-spinner hidden" id="spinner">⏳</span>
+        </button>
+      </form>
+
+      <p class="auth-footer-link">
+        Entered wrong credentials?
+        <a href="{{ url_for('auth.login') }}">Go back to login</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // OTP box auto-advance
+  const boxes = document.querySelectorAll(".otp-box");
+  const hidden = document.getElementById("otpHidden");
+
+  boxes.forEach((box, i) => {
+    box.addEventListener("input", () => {
+      box.value = box.value.replace(/[^0-9]/g, "");
+      if (box.value && i < boxes.length - 1) boxes[i + 1].focus();
+      syncHidden();
+    });
+    box.addEventListener("keydown", (e) => {
+      if (e.key === "Backspace" && !box.value && i > 0) {
+        boxes[i - 1].focus();
+        boxes[i - 1].value = "";
+        syncHidden();
+      }
+    });
+    box.addEventListener("paste", (e) => {
+      const data = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+      data.split("").forEach((ch, j) => { if (boxes[j]) boxes[j].value = ch; });
+      syncHidden();
+      if (data.length === 6) boxes[5].focus();
+      e.preventDefault();
+    });
+  });
+
+  function syncHidden() {
+    hidden.value = Array.from(boxes).map(b => b.value).join("");
+  }
+
+  // Countdown timer (10 min)
+  let seconds = 600;
+  const countdownEl = document.getElementById("countdown");
+  const timerInterval = setInterval(() => {
+    seconds--;
+    const m = Math.floor(seconds / 60).toString().padStart(2, "0");
+    const s = (seconds % 60).toString().padStart(2, "0");
+    countdownEl.textContent = `${m}:${s}`;
+    if (seconds <= 0) {
+      clearInterval(timerInterval);
+      countdownEl.textContent = "Expired";
+      countdownEl.style.color = "#e74c3c";
+      document.getElementById("verifyBtn").disabled = true;
+    }
+  }, 1000);
+
+  // Spinner on submit
+  document.getElementById("otpForm").addEventListener("submit", () => {
+    document.getElementById("spinner").classList.remove("hidden");
+    document.getElementById("verifyBtn").disabled = true;
+  });
+</script>
+{% endblock %}

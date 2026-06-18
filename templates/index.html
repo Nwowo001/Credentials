@@ -1,0 +1,158 @@
+{% extends "base.html" %} {% block title %}SecureAuth — Secure Authentication
+System{% endblock %} {% block content %}
+
+<!-- HERO SECTION -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">🎓 Final Year Project · Computer Science · ACU</div>
+    <h1 class="hero-title">
+      Secure Authentication<br />
+      <span class="hero-accent">& Credential Management</span>
+    </h1>
+    <p class="hero-subtitle">
+      A modern, production-grade authentication system featuring password
+      hashing, multi-factor authentication via email OTP, JWT session
+      management, role-based access control, and brute-force protection.
+    </p>
+    <div class="hero-actions">
+      {% if current_user %} {% if current_user.role == 'admin' %}
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-primary"
+        >Go to Dashboard →</a
+      >
+      {% else %}
+      <a href="{{ url_for('main.dashboard') }}" class="btn btn-primary"
+        >Go to Dashboard →</a
+      >
+      {% endif %} {% else %}
+      <a href="{{ url_for('auth.register') }}" class="btn btn-primary"
+        >Create Account</a
+      >
+      <a href="{{ url_for('auth.login') }}" class="btn btn-outline">Sign In</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="security-card">
+      <div class="sc-header">
+        <span class="sc-dot red"></span>
+        <span class="sc-dot yellow"></span>
+        <span class="sc-dot green"></span>
+        <span class="sc-title">Authentication Flow</span>
+      </div>
+      <div class="sc-body">
+        <div class="sc-step active">
+          <span class="sc-step-icon">👤</span>
+          <div>
+            <div class="sc-step-title">Enter Credentials</div>
+            <div class="sc-step-sub">Username + Password</div>
+          </div>
+          <span class="sc-check">✓</span>
+        </div>
+        <div class="sc-connector"></div>
+        <div class="sc-step active">
+          <span class="sc-step-icon">🔐</span>
+          <div>
+            <div class="sc-step-title">bcrypt Verification</div>
+            <div class="sc-step-sub">Password Hash Check</div>
+          </div>
+          <span class="sc-check">✓</span>
+        </div>
+        <div class="sc-connector"></div>
+        <div class="sc-step active">
+          <span class="sc-step-icon">📧</span>
+          <div>
+            <div class="sc-step-title">Email OTP (MFA)</div>
+            <div class="sc-step-sub">6-digit code, 10 min expiry</div>
+          </div>
+          <span class="sc-check">✓</span>
+        </div>
+        <div class="sc-connector"></div>
+        <div class="sc-step active">
+          <span class="sc-step-icon">🎟️</span>
+          <div>
+            <div class="sc-step-title">JWT Token Issued</div>
+            <div class="sc-step-sub">Secure 24h session</div>
+          </div>
+          <span class="sc-check">✓</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features">
+  <div class="section-header">
+    <h2>Security Features</h2>
+    <p>Built with industry-standard security practices</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🔑</div>
+      <h3>bcrypt Password Hashing</h3>
+      <p>
+        Passwords are hashed with a cost factor of 12 before storage — never
+        stored in plain text.
+      </p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📱</div>
+      <h3>Email OTP (MFA)</h3>
+      <p>
+        Multi-factor authentication via a time-limited 6-digit one-time password
+        sent to your email.
+      </p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🎟️</div>
+      <h3>JWT Session Tokens</h3>
+      <p>
+        JSON Web Tokens provide stateless, tamper-proof session management with
+        24-hour expiry.
+      </p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🚫</div>
+      <h3>Brute-Force Protection</h3>
+      <p>
+        Accounts are automatically locked after 5 consecutive failed login
+        attempts.
+      </p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🛡️</div>
+      <h3>Role-Based Access</h3>
+      <p>
+        Admin and user roles with protected routes — only admins can manage the
+        user panel.
+      </p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🗄️</div>
+      <h3>MongoDB Storage</h3>
+      <p>
+        Credentials stored in MongoDB with unique indexes on email and username
+        fields.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- TECH STACK -->
+<!-- <section class="tech-stack">
+  <div class="section-header">
+    <h2>Technology Stack</h2>
+    <p>Modern, production-ready tools</p>
+  </div>
+  <div class="tech-grid">
+    <div class="tech-chip">🐍 Python 3</div>
+    <div class="tech-chip">⚗️ Flask</div>
+    <div class="tech-chip">🍃 MongoDB</div>
+    <div class="tech-chip">🔒 bcrypt</div>
+    <div class="tech-chip">🎟️ PyJWT</div>
+    <div class="tech-chip">📧 Flask-Mail</div>
+    <div class="tech-chip">🌐 HTML/CSS/JS</div>
+  </div>
+</section> -->
+
+{% endblock %}
